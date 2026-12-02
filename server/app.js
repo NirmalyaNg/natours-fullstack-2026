@@ -16,6 +16,9 @@ const qs = require('qs');
 const hpp = require('hpp');
 
 const app = express();
+
+app.use(express.static(__dirname + '/public'));
+
 const limiter = rateLimit({
   limit: 100,
   windowMs: 15 * 60 * 1000,
