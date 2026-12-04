@@ -1,6 +1,62 @@
 const Tour = require('../models/tourModel');
 const AppError = require('../utils/appError');
 const { getAll, createOne, updateOne, deleteOne, getOne } = require('./handlerFactory');
+const multer = require('multer');
+const sharp = require('sharp');
+
+// We create a multer storage (either memoryStorage / diskStorage)
+const multerStorage = multer.memoryStorage();
+
+// We create a multer filter (to validate if the incoming file is an image or not)
+const multerFilter = (req, file, cb) => {
+  if (file.mimetype.startsWith('image/')) {
+    cb(null, true);
+  } else {
+    cb(new AppError('File is not an image', 400), false);
+  }
+};
+
+// We create a multer object with configurations (storage, filter)
+const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
+
+// This is the middleware that will actually handle the image upload
+exports.uploadTourImages = upload.fields([
+  { name: 'imageCover', maxCount: 1 },
+  { name: 'images', maxCount: 3 },
+]);
+
+// Middleware to process the files in buffer
+exports.resizeTourImages = async (req, res, next) => {
+  // Process the cover image
+  if (req.files.imageCover) {
+    const imageCoverFileName = `tour-${req.params.id}-${Date.now()}-cover.jpeg`;
+    await sharp(req.files.imageCover[0].buffer)
+      .resize(2000, 1333)
+      .toFormat('jpeg')
+      .jpeg({ quality: 90 })
+      .toFile(`public/images/tours/${imageCoverFileName}`);
+
+    // We need to add this attribute in req.body since in the route handler the data inside req.body will be used
+    // to update the tour document and save it in the database
+    req.body.imageCover = imageCoverFileName;
+  }
+
+  // Process the tour images
+  if (req.files.images) {
+    req.body.images = [];
+    const promises = req.files.images.map((image, index) => {
+      const imageFileName = `tour-${req.params.id}-${Date.now()}-${index + 1}.jpeg`;
+      req.body.images.push(imageFileName);
+      return sharp(image.buffer)
+        .resize(2000, 1333)
+        .toFormat('jpeg')
+        .jpeg({ quality: 90 })
+        .toFile(`public/images/tours/${imageFileName}`);
+    });
+    await Promise.all(promises);
+  }
+  next();
+};
 
 exports.top5Cheap = function (req, res, next) {
   req.queryDefaults = {
