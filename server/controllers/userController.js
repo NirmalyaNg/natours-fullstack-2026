@@ -48,7 +48,7 @@ exports.resizeProfilePhoto = async (req, res, next) => {
     .toFormat('jpeg')
     .jpeg({ quality: 90 })
     .toFile(`public/images/users/${fileName}`);
-  req.fileName = fileName;
+  req.body.photo = fileName;
   next();
 };
 
@@ -67,9 +67,6 @@ exports.updateMyProfile = async function (req, res, next) {
     return next(new AppError('This route is not for updating passwords. Please use /updateMyPassword instead.', 400));
   }
 
-  if (req.fileName) {
-    req.body.photo = req.fileName;
-  }
   const allowedUpdates = ['name', 'email', 'photo'];
   const filteredUpdates = filterUpdates(req.body || {}, allowedUpdates);
   if (Object.keys(filteredUpdates).length === 0) {
