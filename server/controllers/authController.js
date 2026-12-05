@@ -119,6 +119,7 @@ exports.forgotPassword = async function (req, res, next) {
       data: { message: 'If an account exists for this email, a reset link has been sent.' },
     });
   } catch (error) {
+    console.log(error);
     existingUser.passwordResetToken = undefined;
     existingUser.passwordResetTokenExpires = undefined;
     await existingUser.save({ validateBeforeSave: false });

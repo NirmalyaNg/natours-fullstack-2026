@@ -1,0 +1,26 @@
+doctype html
+html
+  head
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(http-equiv="Content-Type" content="text/html; charset=UTF-8")
+    title= subject
+    style.
+      body { background-color: #f6f6f6; font-family: sans-serif; font-size: 14px; line-height: 1.4; margin: 0; padding: 0; }
+      .container { max-width: 580px; margin: 0 auto; padding: 10px; }
+      .main { background: #ffffff; border-radius: 3px; padding: 20px; }
+      .logo { text-align: center; margin-bottom: 20px; }
+      .logo img { width: 120px; }
+      p { font-size: 14px; margin: 0 0 15px; color: #333; }
+      .btn { display: inline-block; background-color: #55c57a; color: #ffffff !important; text-decoration: none; padding: 12px 25px; border-radius: 5px; font-weight: bold; }
+      .footer { text-align: center; color: #999; font-size: 12px; margin-top: 20px; }
+
+  body
+    .container
+      .main
+        .logo
+          img(src="https://your-domain.com/img/logo-green.png" alt="Natours logo")
+        //- Each email fills this block
+        block content
+      .footer
+        p Natours Inc, 123 Nowhere Road, India
+        p You received this email because you have an account with Natours.
